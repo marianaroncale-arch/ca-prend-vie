@@ -6,6 +6,7 @@
   <title>AURORA — Première enquête</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="wix-sync.js" defer></script>
 </head>
 <body>
   <header class="topbar"><span>ÇA PREND VIE <span class="divider">/</span> DOSSIER AURORA</span><button id="restart" class="quiet">Recommencer l’activité</button></header>
@@ -17,7 +18,9 @@
       <select id="test-player"><option value="a">Joueur test A</option><option value="b">Joueur test B</option></select>
       <button id="open-kit" class="quiet">Mon kit · 0/10</button>
       <p id="save-status" role="status"></p>
-      <small>Test sur cet appareil. Ces profils ne sont pas vos comptes Wix.</small>
+      <button id="cloud-connect" class="quiet" disabled>Utiliser mon compte du site</button>
+      <p id="cloud-status" role="status">Recherche de la connexion au site…</p>
+      <small id="local-explanation">Test sur cet appareil. Ces profils ne sont pas vos comptes Wix.</small>
     </aside>
     <section id="dashboard" aria-labelledby="dashboard-title">
       <p class="eyebrow">ACTE I · OBSERVER · 07–08</p>
@@ -38,7 +41,7 @@
       <button id="back" class="quiet">Retour au dashboard</button>
     </section>
   </main>
-  <footer>Progression locale de test · aucune synchronisation avec Wix. Recommencer l’activité conserve vos cartes et votre historique.</footer>
+  <footer>Mode local A/B ou collection du compte, selon le mode sélectionné. Recommencer l’activité conserve vos cartes et votre historique.</footer>
   <dialog id="kit-dialog" aria-labelledby="kit-title">
     <div class="dialog-header"><p class="eyebrow">MON KIT DE TRANSFORMATION</p><button id="close-kit" class="quiet">Fermer</button></div>
     <h2 id="kit-title">Vos repères de terrain</h2>

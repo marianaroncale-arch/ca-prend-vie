@@ -1,0 +1,56 @@
+INTEGRAÇÃO WIX — TESTE DA PRIMEIRA CARTA
+
+Arquivos para instalar no editor Wix (não pertencem ao código da página GitHub):
+1. aurora.web.js — Backend > novo módulo web aurora.web.js.
+2. page-teste-aurora.js — substituir código da página Teste Aurora.
+3. incorporacao-wix.html — substituir todo o código do quadro HTML #html1.
+
+ANTES DE PUBLICAR NO WIX
+Criar uma coleção CMS de múltiplos itens com ID exato AuroraCards.
+Manter a coleção não traduzível (importante em site multilíngue).
+Campos e IDs:
+- title: Texto (normalmente já existe)
+- memberId: Texto
+- cardId: Texto
+- collectedAt: Data e hora
+- hypothesis: Número
+
+Permissões: somente administradores podem ler, criar, atualizar e excluir.
+Não habilitar acesso direto para todos os membros. O backend usa permissões
+elevadas somente depois de obter a identidade da sessão no servidor; filtra as
+consultas pelo membro atual. Nunca recebe um memberId fornecido pelo cliente.
+
+ARQUIVOS DO DASHBOARD
+index.html, script.js e wix-sync.js foram preparados para prototype-dashboard.
+Publicar pelo commit/push habitual. Não enviar esta pasta de integração Wix
+como se fossem arquivos executáveis do dashboard. Não há chaves secretas.
+
+TESTE PUBLICADO (não usar apenas a pré-visualização do editor):
+1. Entrar no Wix e percorrer Genially até o dashboard.
+2. Ver mensagem de ponte detectada; clicar Utiliser mon compte du site.
+3. Uma conta sem cartas deve começar em 0/10, mesmo com A/B já preenchidos.
+4. Consultar cinco detalhes, escolher hipótese e coletar a carta.
+5. Esperar mensagem Carte enregistrée dans votre compte.
+6. No CMS, conferir linha com memberId, repere-01 e data.
+7. Em OUTRO navegador, entrar na MESMA conta de membro, abrir a atividade,
+   clicar Utiliser mon compte du site e conferir a carta e a data original.
+8. Repetir coleta: uma única linha/mesma data. Outra conta começa vazia.
+9. Sem login: não pode carregar nem coletar online. Dados A/B não são importados.
+
+Trocas de conta: recarregar a página publicada após sair/entrar.
+O código verifica sessão antes/depois das operações e a cada 15 segundos.
+Falha de comunicação não deve aparecer como sucesso nem cair silenciosamente
+na memória local. O botão de coleta online fica bloqueado antes da leitura.
+
+LIMITES DESTE TESTE
+Somente cartas/data são persistidas na conta. Não há dashboard administrativo
+de KPIs ainda; a dona do site pode conferir a coleção pelo CMS.
+Escolhas/notas do modo conta ficam na página. A hipótese da primeira coleta
+é guardada no registro da carta. Recomeçar não exclui registros online.
+A conclusão é autodeclarada pelo cliente e validada estruturalmente; isso não
+é certificação protegida contra manipulação deliberada.
+
+A ponte é experimental até verificada em Wix > Genially > dashboard.
+Ela reconhece mensagens do dashboard por origem e descendência no Genially.
+Só a descoberta pública sem identidade usa targetOrigin '*'; respostas e dados
+usam origens exatas. Não envia nome, email, cookies nem tokens ao Genially.

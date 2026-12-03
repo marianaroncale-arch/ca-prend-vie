@@ -121,6 +121,7 @@ function snapshot(){
   return {version:1,visited:[...state.visited],notes:state.notes,hypothesis:state.hypothesis,cards,history};
 }
 function saveProgress(){
+  if(window.auroraCloud?.active){window.auroraCloud.render();return;}
   const data = snapshot();
   memoryFallback[profile] = JSON.stringify(data);
   try {
@@ -163,19 +164,22 @@ function renderKit(){
   $('card-history').replaceChildren();
   if(!history.length){const li=document.createElement('li');li.textContent='Aucune carte collectée pour ce profil.';$('card-history').append(li);}
   history.forEach(event=>{const li=document.createElement('li');li.textContent='Repère 01 — Complétion ≠ Impact · collecté le '+new Date(event.at).toLocaleString('fr-FR');$('card-history').append(li);});
+  window.auroraCloud?.render();
 }
 function openKit(){renderKit();$('kit-dialog').showModal();}
 $('open-kit').addEventListener('click',openKit);
 $('discover-card').addEventListener('click',openKit);
 $('close-kit').addEventListener('click',()=>$('kit-dialog').close());
 $('collect-card').addEventListener('click',()=>{
+  if(window.auroraCloud?.active){window.auroraCloud.collect();return;}
   if(state.hypothesis===null || state.visited.size!==5 || cards.includes('repere-01')) return;
   cards.push('repere-01');
   history.push({card:'repere-01',at:new Date().toISOString(),hypothesis:state.hypothesis});
   saveProgress(); renderKit();
 });
-$('test-player').addEventListener('change',event=>{saveProgress();profile=event.target.value==='b'?'b':'a';loadProgress();});
+$('test-player').addEventListener('change',event=>{if(window.auroraCloud?.active)return;saveProgress();profile=event.target.value==='b'?'b':'a';loadProgress();});
 $('erase-profile').addEventListener('click',()=>{
+  if(window.auroraCloud?.active)return;
   if(!window.confirm('Effacer les notes, les cartes et l’historique de ce profil de test uniquement ?')) return;
   cards=[];history=[];state.visited.clear();state.notes={};state.hypothesis=null;
   saveProgress();loadProgress();$('open-kit').focus();

@@ -61,3 +61,6 @@ Esta seção substitui as descrições anteriores de memória temporária e de a
 Os perfis A e B são simulações locais, não identidades nem contas Wix. Outro dispositivo, navegador ou contexto de incorporação pode ter armazenamento separado. Não há banco de dados, painel administrativo ou sincronização. Em dispositivo compartilhado, os perfis não oferecem privacidade ou autenticação. Não use dados reais de alunos neste teste. Bloqueio de armazenamento gera um aviso e mantém a atividade funcional apenas em memória.
 
 Publicação: registre as alterações e envie-as ao GitHub; só então a versão pública usada pelo Genially e Wix será atualizada. Testar no Live Server não atualiza o site publicado.
+
+## Integração com contas Wix (preparada, instalação pendente)
+Consulte ../wix-integration/LEIA-ME.txt. O novo botão de conta só é habilitado após detectar a ponte Wix. O modo A/B continua local e separado. Apenas as cartas e a data são persistidas online após instalar o backend, a coleção e os dois códigos do editor; a integração real ainda precisa do teste publicado. Notas e exploração do modo conta ficam na página. Não há migração automática nem exclusão de cartas online. Os testes simulados do pacote foram executados a partir da pasta de preparação; para repeti-los, ajuste os caminhos de script.js e wix-sync.js no teste para ../prototype-dashboard/.

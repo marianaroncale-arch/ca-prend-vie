@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}#bar{font:14px Arial;background:#fff4df;color:#102e43;padding:10px}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style></head>
+<body>
+<div id="bar"><span id="status" role="status">Connexion au site en cours…</span> <button id="verify">Vérifier la connexion</button></div>
+<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe id="genially" title="Ça prend vie" src="https://view.genially.com/6ac512f61f9da85101d17b8e" allowfullscreen></iframe></div>
+<script>
+const SITE='https://www.marianaroncale.com';
+const GAME='https://marianaroncale-arch.github.io';
+const status=document.getElementById('status');
+const pending=new Map();
+let lastGame=null;
+function check(){window.parent.postMessage({type:'AURORA_CONNECTION_CHECK',version:1},SITE);}
+document.getElementById('verify').addEventListener('click',check);
+function isGameDescendant(source){
+  try {
+    let frame=source;
+    for(let depth=0;depth<12;depth++) {
+      if(frame===document.getElementById('genially').contentWindow)return true;
+      if(frame===window || frame===frame.parent)return false;
+      frame=frame.parent;
+    }
+  } catch {}
+  return false;
+}
+window.addEventListener('message',event=>{
+  const msg=event.data;
+  if(!msg || typeof msg!=='object')return;
+  if(event.source===window.parent && event.origin===SITE){
+    if(msg.type==='AURORA_CONNECTION_RESULT'){
+      clearInterval(timer);
+      status.textContent=({connected:'Membre connecté reconnu par le site.',guest:'Connectez-vous au site puis rechargez cette page.',error:'Vérification du membre indisponible.'})[msg.status]||'Réponse inconnue.';
+      if((msg.status==='guest' || msg.changed) && lastGame)lastGame.postMessage({type:'AURORA_SIGNED_OUT',version:1},GAME);
+    }
+    if(msg.type==='AURORA_RPC_RESULT' && pending.has(msg.requestId)){
+      const request=pending.get(msg.requestId);clearTimeout(request.timer);pending.delete(msg.requestId);
+      request.source.postMessage({...msg,version:1},GAME);
+    }
+    return;
+  }
+  if(event.origin!==GAME || !isGameDescendant(event.source) || msg.version!==1)return;
+  if(msg.type==='AURORA_HELLO' && typeof msg.nonce==='string' && msg.nonce.length<=100){
+    lastGame=event.source;
+    event.source.postMessage({type:'AURORA_BRIDGE_READY',version:1,nonce:msg.nonce},GAME);
+    return;
+  }
+  if(msg.type!=='AURORA_RPC' || !['LOAD','COLLECT'].includes(msg.action) || typeof msg.requestId!=='string' || msg.requestId.length>100 || pending.has(msg.requestId))return;
+  if(pending.size>=3)return;
+  const source=event.source;
+  const timeout=setTimeout(()=>{
+    pending.delete(msg.requestId);
+    source.postMessage({type:'AURORA_RPC_RESULT',version:1,requestId:msg.requestId,ok:false,error:'Le site ne répond pas. Réessayez.'},GAME);
+  },22000);
+  pending.set(msg.requestId,{source,timer:timeout});
+  window.parent.postMessage({type:'AURORA_RPC',version:1,action:msg.action,requestId:msg.requestId,proof:msg.action==='COLLECT'?msg.proof:undefined},SITE);
+});
+let attempts=0;
+const timer=setInterval(()=>{check();if(++attempts>=15){clearInterval(timer);status.textContent='Aucune réponse du site. Cliquez sur Vérifier la connexion.';}},1000);
+check();
+// Recontrôle léger pour retirer la collection visible après une déconnexion.
+setInterval(check,15000);
+</script></body></html>
